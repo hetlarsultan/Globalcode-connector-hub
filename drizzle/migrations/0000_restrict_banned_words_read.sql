@@ -1,0 +1,1 @@
+DROP POLICY IF EXISTS "Authenticated can read banned words" ON public.banned_words;
