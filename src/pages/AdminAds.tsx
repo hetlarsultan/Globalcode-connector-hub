@@ -7,6 +7,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { toast } from "sonner";
+import { AdmobConnectCard } from "@/components/admin/AdmobConnectCard";
+import { RewardAnomalyPanel } from "@/components/admin/RewardAnomalyPanel";
 
 interface Placement {
   id: string;
@@ -194,6 +196,9 @@ export default function AdminAds() {
         </Button>
         <h1 className="text-xl font-bold">إدارة الإعلانات والمكافآت</h1>
       </header>
+
+      <AdmobConnectCard onSynced={load} />
+      <RewardAnomalyPanel />
 
       <section className="space-y-3">
         <div className="flex items-center justify-between gap-2">

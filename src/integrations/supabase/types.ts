@@ -194,6 +194,36 @@ export type Database = {
         }
         Relationships: []
       }
+      integration_tokens: {
+        Row: {
+          access_token: string | null
+          account_id: string | null
+          connected_by: string | null
+          expires_at: string | null
+          provider: string
+          refresh_token: string | null
+          updated_at: string
+        }
+        Insert: {
+          access_token?: string | null
+          account_id?: string | null
+          connected_by?: string | null
+          expires_at?: string | null
+          provider: string
+          refresh_token?: string | null
+          updated_at?: string
+        }
+        Update: {
+          access_token?: string | null
+          account_id?: string | null
+          connected_by?: string | null
+          expires_at?: string | null
+          provider?: string
+          refresh_token?: string | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
       messages: {
         Row: {
           content: string
@@ -245,16 +275,66 @@ export type Database = {
           },
         ]
       }
+      oauth_states: {
+        Row: {
+          created_at: string
+          return_to: string
+          state: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          return_to: string
+          state: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          return_to?: string
+          state?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      payout_settings: {
+        Row: {
+          auto_enabled: boolean
+          currency: string
+          id: number
+          max_auto_amount: number
+          min_amount: number
+          updated_at: string
+        }
+        Insert: {
+          auto_enabled?: boolean
+          currency?: string
+          id?: number
+          max_auto_amount?: number
+          min_amount?: number
+          updated_at?: string
+        }
+        Update: {
+          auto_enabled?: boolean
+          currency?: string
+          id?: number
+          max_auto_amount?: number
+          min_amount?: number
+          updated_at?: string
+        }
+        Relationships: []
+      }
       payouts: {
         Row: {
           account_details: string
           admin_note: string | null
           amount: number
           created_at: string
+          failure_reason: string | null
           id: string
           method: string
           processed_at: string | null
           status: string
+          stripe_transfer_id: string | null
           updated_at: string
           user_id: string
         }
@@ -263,10 +343,12 @@ export type Database = {
           admin_note?: string | null
           amount: number
           created_at?: string
+          failure_reason?: string | null
           id?: string
           method?: string
           processed_at?: string | null
           status?: string
+          stripe_transfer_id?: string | null
           updated_at?: string
           user_id: string
         }
@@ -275,10 +357,12 @@ export type Database = {
           admin_note?: string | null
           amount?: number
           created_at?: string
+          failure_reason?: string | null
           id?: string
           method?: string
           processed_at?: string | null
           status?: string
+          stripe_transfer_id?: string | null
           updated_at?: string
           user_id?: string
         }
@@ -365,6 +449,33 @@ export type Database = {
         }
         Relationships: []
       }
+      reward_anomaly_reports: {
+        Row: {
+          created_at: string
+          created_by: string
+          findings: Json
+          id: string
+          record_count: number
+          summary: string | null
+        }
+        Insert: {
+          created_at?: string
+          created_by: string
+          findings?: Json
+          id?: string
+          record_count?: number
+          summary?: string | null
+        }
+        Update: {
+          created_at?: string
+          created_by?: string
+          findings?: Json
+          id?: string
+          record_count?: number
+          summary?: string | null
+        }
+        Relationships: []
+      }
       rooms: {
         Row: {
           created_at: string
@@ -392,6 +503,30 @@ export type Database = {
           id?: string
           is_default?: boolean
           name?: string
+        }
+        Relationships: []
+      }
+      stripe_accounts: {
+        Row: {
+          created_at: string
+          payouts_enabled: boolean
+          stripe_account_id: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          payouts_enabled?: boolean
+          stripe_account_id: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          payouts_enabled?: boolean
+          stripe_account_id?: string
+          updated_at?: string
+          user_id?: string
         }
         Relationships: []
       }

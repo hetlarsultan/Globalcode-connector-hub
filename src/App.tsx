@@ -7,6 +7,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { AuthProvider } from "@/hooks/useAuth";
 import { UpdatePrompt } from "@/components/UpdatePrompt";
 import { RewardNotifier } from "@/components/RewardNotifier";
+import { PayoutNotifier } from "@/components/PayoutNotifier";
 
 const Index = lazy(() => import("./pages/Index.tsx"));
 const Auth = lazy(() => import("./pages/Auth.tsx"));
@@ -43,6 +44,7 @@ const App = () => (
         <AuthProvider>
           <UpdatePrompt />
           <RewardNotifier />
+          <PayoutNotifier />
           <Suspense fallback={<Fallback />}>
             <Routes>
               <Route path="/" element={<Index />} />

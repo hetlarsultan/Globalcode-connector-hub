@@ -6,6 +6,9 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { toast } from "sonner";
+import { StripePayoutCard } from "@/components/wallet/StripePayoutCard";
+import { PayoutSettingsCard } from "@/components/wallet/PayoutSettingsCard";
+import { payoutStatus } from "@/lib/payout-status";
 
 interface Payout {
   id: string;
@@ -104,7 +107,7 @@ export default function WalletAdmin() {
       return;
     }
     setBusy(true);
-    const { error } = await supabase.rpc("request_payout", {
+    const { data: created, error } = await supabase.rpc("request_payout", {
       p_amount: amt,
       p_method: method.trim() || "manual",
       p_account_details: account.trim(),
@@ -115,6 +118,8 @@ export default function WalletAdmin() {
       return;
     }
     toast.success("تم إرسال طلب السحب بنجاح وخُصم المبلغ من رصيدك.");
+    const payoutId = (created as unknown as { payout_id: string }[] | null)?.[0]?.payout_id;
+    if (payoutId) void supabase.functions.invoke("stripe-payout-process", { body: { payout_id: payoutId } });
     setAmount("");
     setAccount("");
     await load();
@@ -214,6 +219,9 @@ export default function WalletAdmin() {
         </Button>
       </section>
 
+      <StripePayoutCard />
+      {isAdmin && <PayoutSettingsCard />}
+
       <section className="space-y-3">
         <h2 className="font-semibold">طلبات السحب</h2>
         {payouts.length === 0 && (
@@ -224,7 +232,7 @@ export default function WalletAdmin() {
             <div className="flex items-center justify-between gap-2">
               <span className="font-semibold tabular-nums">{Number(p.amount).toFixed(4)}</span>
               <span className="text-xs text-muted-foreground">
-                {p.status === "pending" ? "قيد المراجعة" : p.status === "paid" ? "تم الصرف" : "مرفوض"}
+                <span className={`rounded-full px-2 py-0.5 ${payoutStatus(p.status).className}`}>{payoutStatus(p.status).label}</span>
               </span>
             </div>
             <div className="text-muted-foreground break-all">
@@ -234,6 +242,11 @@ export default function WalletAdmin() {
             <div className="text-muted-foreground">{new Date(p.created_at).toLocaleString("ar")}</div>
             {isAdmin && p.status === "pending" && (
               <div className="flex gap-2 pt-1">
+                <Button size="sm" variant="secondary" onClick={async () => {
+                  const { data } = await supabase.functions.invoke("stripe-payout-process", { body: { payout_id: p.id } });
+                  toast.message(data?.status === "paid" ? "تم التحويل عبر Stripe" : data?.reason === "no_payout_account" ? "المستخدم لم يربط حساب استلام" : "تعذّر التحويل");
+                  await load();
+                }}>تحويل عبر Stripe</Button>
                 <Button size="sm" onClick={() => settle(p.id, "paid")}>
                   <BadgeCheck className="h-4 w-4" /> تأكيد الصرف
                 </Button>
