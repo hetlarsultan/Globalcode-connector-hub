@@ -9,6 +9,8 @@ import { toast } from "sonner";
 import { StripePayoutCard } from "@/components/wallet/StripePayoutCard";
 import { PayoutSettingsCard } from "@/components/wallet/PayoutSettingsCard";
 import { payoutStatus } from "@/lib/payout-status";
+import { PayoutActivityPanel } from "@/components/wallet/PayoutActivityPanel";
+import { PayoutHelpDialog } from "@/components/wallet/PayoutHelpDialog";
 
 interface Payout {
   id: string;
@@ -38,6 +40,7 @@ export default function WalletAdmin() {
   const [method, setMethod] = useState("");
   const [account, setAccount] = useState("");
   const [busy, setBusy] = useState(false);
+  const [helpPayout, setHelpPayout] = useState<Payout | null>(null);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -240,6 +243,7 @@ export default function WalletAdmin() {
               {p.method} — {p.account_details}
             </div>
             <div className="text-muted-foreground">{new Date(p.created_at).toLocaleString("ar")}</div>
+            {p.user_id === uid && <Button size="sm" variant="ghost" onClick={() => setHelpPayout(p)}>مساعدة بشأن الطلب</Button>}
             {isAdmin && p.status === "pending" && (
               <div className="flex gap-2 pt-1">
                 <Button size="sm" variant="secondary" onClick={async () => {
@@ -275,6 +279,8 @@ export default function WalletAdmin() {
           ))}
         </section>
       )}
+      {isAdmin && <PayoutActivityPanel />}
+      {helpPayout && <PayoutHelpDialog key={helpPayout.id} payout={helpPayout} onClose={() => setHelpPayout(null)} />}
     </main>
   );
 }

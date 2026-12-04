@@ -15,6 +15,13 @@
       "when": 1795971189617,
       "tag": "0001_admob_oauth_stripe_connect_anomalies",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796409243301,
+      "tag": "0002_payout_audit_analytics",
+      "breakpoints": true
     }
   ]
 }

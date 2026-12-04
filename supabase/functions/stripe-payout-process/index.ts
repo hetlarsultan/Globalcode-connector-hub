@@ -29,7 +29,7 @@ Deno.serve(async (req) => {
   if (!acct?.payouts_enabled) return json({ status: "pending", reason: "no_payout_account" });
 
   // Claim the row atomically so the same payout is never sent twice.
-  const { data: claimed } = await db.from("payouts").update({ status: "processing", method: "stripe", updated_at: new Date().toISOString() })
+   const { data: claimed } = await db.from("payouts").update({ status: "processing", method: "stripe", action_by: caller.userId, updated_at: new Date().toISOString() })
     .eq("id", payoutId).eq("status", "pending").select("id").maybeSingle();
   if (!claimed) return json({ error: "not_pending" }, 409);
 

@@ -7,9 +7,18 @@ Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
   const caller = await getCaller(req);
   if (!caller) return json({ error: "unauthorized" }, 401);
-  if (!Deno.env.get("STRIPE_SECRET_KEY")) return json({ error: "stripe_not_configured" }, 400);
   const db = admin();
+  const record = async (event_name: string) => {
+    const { error } = await db.from("payout_events").insert({ user_id: caller.userId, event_name });
+    if (error) throw new Error("event_record_failed");
+  };
   try {
+    if (req.method !== "GET" && req.method !== "POST") return json({ error: "method_not_allowed" }, 405);
+    if (req.method === "POST") await record("stripe_link_started");
+    if (!Deno.env.get("STRIPE_SECRET_KEY")) {
+      if (req.method === "POST") await record("stripe_link_failed");
+      return json({ error: "stripe_not_configured" }, 400);
+    }
     let { data: acct } = await db.from("stripe_accounts").select("*").eq("user_id", caller.userId).maybeSingle();
     if (req.method === "GET") {
       if (!acct) return json({ connected: false, payouts_enabled: false });
@@ -31,14 +40,17 @@ Deno.serve(async (req) => {
       await db.from("stripe_accounts").insert({ user_id: caller.userId, stripe_account_id: a.id });
       acct = { stripe_account_id: a.id } as typeof acct;
     }
+    if (!acct) return json({ error: "account_not_created" }, 502);
     const link = await stripe("account_links", {
-      account: acct!.stripe_account_id,
+      account: acct.stripe_account_id,
       refresh_url: ru.toString(),
       return_url: ru.toString(),
       type: "account_onboarding",
     });
+    await record("stripe_link_opened");
     return json({ url: link.url });
   } catch (e) {
+    if (req.method === "POST") await record("stripe_link_failed").catch(() => console.error("stripe event write failed"));
     console.error("stripe onboard error", (e as Error).message);
     return json({ error: "stripe_error" }, 502);
   }
