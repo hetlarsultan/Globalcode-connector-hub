@@ -11,6 +11,7 @@ export function PayoutActivityPanel() {
   const [events, setEvents] = useState<Tables<"payout_events">[]>([]);
   const [busy, setBusy] = useState(true);
   const [error, setError] = useState("");
+  const [tab, setTab] = useState("audit");
   const load = useCallback(async () => {
     setBusy(true); setError("");
     const [a, e] = await Promise.all([
@@ -32,7 +33,7 @@ export function PayoutActivityPanel() {
   return <section className="space-y-4 border-t pt-5">
     <div className="flex items-center justify-between gap-2"><h2 className="flex items-center gap-2 font-semibold"><ShieldCheck className="h-5 w-5" /> التدقيق وتحليلات السحب</h2><Button size="icon" variant="ghost" aria-label="تحديث سجل السحب" title="تحديث سجل السحب" onClick={load} disabled={busy}><RefreshCw className={`h-4 w-4 ${busy ? "animate-spin" : ""}`} /></Button></div>
     {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
-    {busy ? <Loader2 className="h-5 w-5 animate-spin" /> : <Tabs defaultValue="audit" dir="rtl">
+    {busy ? <Loader2 className="h-5 w-5 animate-spin" /> : <Tabs value={tab} onValueChange={setTab} dir="rtl">
       <TabsList><TabsTrigger value="audit">سجل التدقيق</TabsTrigger><TabsTrigger value="events">الأحداث والتحليلات</TabsTrigger></TabsList>
       <TabsContent value="audit" className="space-y-3">
         {!audit.length && <p className="text-sm text-muted-foreground">لا توجد إجراءات مسجلة بعد.</p>}
