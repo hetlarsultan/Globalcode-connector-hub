@@ -702,6 +702,22 @@ export type Database = {
           reward_value: number
         }[]
       }
+      finalize_stripe_payout: {
+        Args: {
+          p_payout_id: string
+          p_reason?: string
+          p_status: string
+          p_transfer_id?: string
+        }
+        Returns: string
+      }
+      get_member_badges: {
+        Args: { p_ids: string[] }
+        Returns: {
+          badge: string
+          user_id: string
+        }[]
+      }
       get_my_age: { Args: Record<PropertyKey, never>; Returns: number }
       mark_pm_read: { Args: { p_id: string }; Returns: undefined }
       mark_pm_thread_read: { Args: { p_sender: string }; Returns: undefined }

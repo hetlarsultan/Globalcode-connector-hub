@@ -22,6 +22,13 @@
       "when": 1796409243301,
       "tag": "0002_payout_audit_analytics",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1796491028612,
+      "tag": "0003_secure_payout_processing_and_blocking_access",
+      "breakpoints": true
     }
   ]
 }

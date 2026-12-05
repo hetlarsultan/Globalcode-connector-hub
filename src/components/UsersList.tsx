@@ -28,11 +28,9 @@ export function UsersList({ onUserClick }: Props) {
   const [roleFilter, setRoleFilter] = useState<string>("all");
 
   const load = async () => {
-    const [{ data: profiles }, { data: roles }] = await Promise.all([
-      supabase.from("profiles").select("id,username,display_name,avatar_url,bio,gender,is_online,last_seen,created_at,updated_at,name_color,text_color,font_family").order("display_name"),
-      supabase.from("user_roles").select("user_id,role"),
-    ]);
-    const roleMap = new Map(roles?.map((r) => [r.user_id, r.role]) || []);
+    const { data: profiles } = await supabase.from("profiles").select("id,username,display_name,avatar_url,bio,gender,is_online,last_seen,created_at,updated_at,name_color,text_color,font_family").order("display_name").limit(200);
+    const { data: roles } = await supabase.rpc("get_member_badges", { p_ids: (profiles ?? []).map((p) => p.id) });
+    const roleMap = new Map(roles?.map((r) => [r.user_id, r.badge]) || []);
     const merged = (profiles || []).map((p) => ({ ...p, role: roleMap.get(p.id) || "member" }));
     setUsers(merged as any);
   };
